@@ -5,4 +5,5 @@ export { formatVietQR, NAPAS_GUID, parseTLV, parseVietQR, verifyCRC } from './pa
 export { BANKS, findBankByBin } from './banks'
 export type { VietQRBank } from './banks'
 export { crc16 } from './crc'
+export { base64ToBytes, isBase64Image } from './base64'
 export * from './types'

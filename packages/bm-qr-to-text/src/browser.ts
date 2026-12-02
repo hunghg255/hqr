@@ -1,3 +1,4 @@
+import { base64ToBytes, isBase64Image } from './base64'
 import { decodeImageData } from './decode'
 import type { DecodeOptions, ImageDataLike, QRToTextResult } from './types'
 
@@ -21,6 +22,8 @@ function isImageDataLike(input: unknown): input is ImageDataLike {
 }
 
 async function loadSource(input: Exclude<BrowserImageInput, ImageDataLike>): Promise<CanvasImageSource & { width: number; height: number } | { source: CanvasImageSource; width: number; height: number }> {
+  if (typeof input === 'string' && isBase64Image(input))
+    return createImageBitmap(new Blob([base64ToBytes(input) as BlobPart]))
   if (typeof input === 'string') {
     const res = await fetch(input)
     if (!res.ok)
@@ -61,7 +64,7 @@ export async function toImageData(input: BrowserImageInput): Promise<ImageDataLi
 }
 
 /**
- * Read a QR code from an image in the browser (File, Blob, URL, `<img>`, `<canvas>`, `<video>`, ImageData…).
+ * Read a QR code from an image in the browser (File, Blob, URL, base64 / data URL, `<img>`, `<canvas>`, `<video>`, ImageData…).
  * Returns `null` when no QR code is found.
  */
 export async function qrToText(input: BrowserImageInput, options?: DecodeOptions): Promise<QRToTextResult | null> {

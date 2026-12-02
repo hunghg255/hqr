@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import { PNG } from 'pngjs'
 import jpeg from 'jpeg-js'
+import { base64ToBytes, isBase64Image } from './base64'
 import { decodeImageData } from './decode'
 import type { DecodeOptions, ImageDataLike, QRToTextResult } from './types'
 
@@ -10,6 +11,7 @@ export { formatVietQR, NAPAS_GUID, parseTLV, parseVietQR, verifyCRC } from './pa
 export { BANKS, findBankByBin } from './banks'
 export type { VietQRBank } from './banks'
 export { crc16 } from './crc'
+export { base64ToBytes, isBase64Image } from './base64'
 export * from './types'
 
 export type NodeImageInput = string | URL | Uint8Array | ArrayBuffer | ImageDataLike
@@ -40,12 +42,14 @@ export function decodeImageBuffer(input: Uint8Array | ArrayBuffer): ImageDataLik
 }
 
 /**
- * Read a QR code from an image in Node.js: file path, `file:` URL, PNG/JPEG bytes or RGBA pixels.
+ * Read a QR code from an image in Node.js: file path, `file:` URL, base64 / data URL, PNG/JPEG bytes or RGBA pixels.
  * Returns `null` when no QR code is found.
  */
 export async function qrToText(input: NodeImageInput, options?: DecodeOptions): Promise<QRToTextResult | null> {
   let image: ImageDataLike
-  if (typeof input === 'string' || input instanceof URL)
+  if (typeof input === 'string' && isBase64Image(input))
+    image = decodeImageBuffer(base64ToBytes(input))
+  else if (typeof input === 'string' || input instanceof URL)
     image = decodeImageBuffer(await readFile(input))
   else if (input instanceof Uint8Array || input instanceof ArrayBuffer)
     image = decodeImageBuffer(input)

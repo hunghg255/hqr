@@ -8,6 +8,7 @@
 - Đọc được QR màu đảo (QR sáng trên nền tối) và ảnh chụp lớn (tự thu nhỏ rồi đọc lại)
 - Kiểm tra CRC (tag 63) để biết QR có bị sửa không
 - Tra tên ngân hàng từ mã BIN NAPAS, có thể truyền danh sách riêng
+- Nhận ảnh dạng **base64** (có hoặc không có tiền tố `data:image/...;base64,`)
 - Kèm CLI
 
 ## Cài đặt
@@ -39,7 +40,7 @@ CRC: B042 (hợp lệ)
 ```ts
 import { formatVietQR, qrToText } from 'bm-qr-to-text/node'
 
-const result = await qrToText('./qr.png') // hoặc Buffer PNG/JPEG, hoặc { data, width, height }
+const result = await qrToText('./qr.png') // hoặc base64, Buffer PNG/JPEG, hoặc { data, width, height }
 
 if (!result) {
   console.log('Không tìm thấy QR')
@@ -64,13 +65,27 @@ const { data, info } = await sharp('qr.webp').ensureAlpha().raw().toBuffer({ res
 const result = await qrToText({ data, width: info.width, height: info.height })
 ```
 
+## Ảnh dạng base64
+
+Truyền thẳng chuỗi base64 vào `qrToText`, chạy được cả Node lẫn trình duyệt:
+
+```ts
+await qrToText('data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...') // data URL
+await qrToText('iVBORw0KGgoAAAANSUhEUg...') // base64 thuần (PNG, JPEG...)
+```
+
+- Chấp nhận cả base64 bị xuống dòng và base64url (`-`, `_`).
+- Base64 thuần được nhận diện qua phần đầu của ảnh (PNG `iVBORw0KGgo`, JPEG `/9j/`...), nên không bị nhầm với đường dẫn file.
+- CLI cũng nhận base64: `npx bm-qr-to-text "data:image/png;base64,..."`.
+- Cần tự xử lý thì dùng `base64ToBytes(str)` và `isBase64Image(str)`.
+
 ## Trình duyệt
 
 ```ts
 import { qrToText } from 'bm-qr-to-text'
 
 input.addEventListener('change', async () => {
-  const result = await qrToText(input.files[0]) // File, Blob, URL, <img>, <canvas>, <video>, ImageData
+  const result = await qrToText(input.files[0]) // File, Blob, URL, base64, <img>, <canvas>, <video>, ImageData
   console.log(result?.data)
 })
 ```
@@ -93,6 +108,7 @@ const data = parseVietQR('00020101021238580010A000000727...6304B042')
 | `decodeImageData(imageData, options?)` | Đọc QR từ pixel RGBA, chạy được ở mọi môi trường, không async |
 | `decodeImageBuffer(bytes)` | (Node) Giải mã PNG/JPEG ra RGBA |
 | `toImageData(input)` | (Browser) Lấy pixel từ File/Blob/URL/`<img>`/`<canvas>`… |
+| `base64ToBytes(str)` / `isBase64Image(str)` | Giải mã / nhận diện ảnh base64 hoặc data URL |
 | `parseVietQR(text, { banks? })` | Phân tích chuỗi EMVCo/VietQR |
 | `formatVietQR(data)` | Chuyển kết quả thành các dòng text tiếng Việt dễ đọc |
 | `parseTLV(text)` | Tách chuỗi EMVCo thành các trường ID-độ dài-giá trị |

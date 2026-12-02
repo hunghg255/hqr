@@ -1,9 +1,9 @@
 import process from 'node:process'
 import { formatVietQR, qrToText } from './node'
 
-const HELP = `Usage: bm-qr-to-text <image...> [--json] [--raw]
+const HELP = `Usage: bm-qr-to-text <image|base64...> [--json] [--raw]
 
-Read Vietnamese bank QR codes (VietQR) from PNG / JPEG images.
+Read Vietnamese bank QR codes (VietQR) from PNG / JPEG files, base64 strings or data URLs.
 
   --json   Print the full parsed result as JSON
   --raw    Print only the text inside the QR code
@@ -23,10 +23,10 @@ async function main() {
     try {
       const result = await qrToText(file)
       if (files.length > 1 && !json)
-        console.log(`# ${file}`)
+        console.log(`# ${file.length > 60 ? `${file.slice(0, 60)}…` : file}`)
       if (!result) {
         failed = true
-        console.error(`No QR code found in ${file}`)
+        console.error(`No QR code found in ${file.length > 60 ? `${file.slice(0, 60)}…` : file}`)
         continue
       }
       if (json)
