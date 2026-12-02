@@ -134,6 +134,10 @@ import { renderBase64 } from 'hqr'
 const string = renderBase64(text, options)
 ```
 
+## Read a QR image back to text
+
+Need the opposite direction (image → text), e.g. for Vietnamese bank QR codes (VietQR)? See [`bm-qr-to-text`](./packages/bm-qr-to-text).
+
 ## Credits
 
 QR Code generation algorithm is modified from [nayuki/QR-Code-generator](https://github.com/nayuki/QR-Code-generator/blob/master/typescript-javascript/qrcodegen.ts) by Project Nayuki.

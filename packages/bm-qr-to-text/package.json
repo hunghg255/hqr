@@ -1,0 +1,78 @@
+{
+  "name": "bm-qr-to-text",
+  "type": "module",
+  "version": "0.0.1",
+  "description": "Read Vietnamese bank QR codes (VietQR / NAPAS 247 / EMVCo) from an image and turn them into text and structured data.",
+  "license": "MIT",
+  "homepage": "https://github.com/hunghg255/hqr/tree/main/packages/bm-qr-to-text#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hunghg255/hqr.git",
+    "directory": "packages/bm-qr-to-text"
+  },
+  "bugs": "https://github.com/hunghg255/hqr/issues",
+  "keywords": [
+    "qr",
+    "qrcode",
+    "vietqr",
+    "napas",
+    "emvco",
+    "bank",
+    "vietnam",
+    "decode",
+    "scanner"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.mts",
+        "default": "./dist/node.mjs"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "bm-qr-to-text": "./bin/bm-qr-to-text.mjs"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "release": "bumpp && npm publish"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.15",
+    "@types/pngjs": "^6.0.5",
+    "hqr": "^0.1.0",
+    "typescript": "^5.5.4",
+    "unbuild": "^2.0.0",
+    "vitest": "^2.1.9"
+  }
+}
